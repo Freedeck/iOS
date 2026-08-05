@@ -1,5 +1,40 @@
+//
+//  ContentView.swift
+//  Freedeck
+//
+//  Created by Server on 7/11/26.
+//
+
 import SwiftUI
 import WebKit
+
+extension UIDevice {
+    static let deviceDidShake = Notification.Name(rawValue: "deviceDidShake")
+}
+
+extension UIWindow {
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with: UIEvent?) {
+        guard motion == .motionShake else { return }
+        
+        NotificationCenter.default.post(name: UIDevice.deviceDidShake, object: nil)
+    }
+}
+
+struct ShakeGestureViewModifier: ViewModifier {
+    let action: () -> Void
+    
+    func body(content: Content) -> some View {
+        content.onReceive(NotificationCenter.default.publisher(for: UIDevice.deviceDidShake)) { _ in
+            action()
+        }
+    }
+}
+
+extension View {
+    func onDeviceShake(perform action: @escaping () -> Void) -> some View {
+        self.modifier(ShakeGestureViewModifier(action: action))
+    }
+}
 
 struct ContentView: View {
     @AppStorage("url") private var userUrl = ""
@@ -43,4 +78,38 @@ struct ContentView: View {
             print("Failed orientation update: \(error.localizedDescription)")
         }
     }
+}
+
+struct SettingsView: View {
+    @AppStorage("url") private var userUrl = ""
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(header: Text("Server Configuration")) {
+                    TextField("Server URL", text: $userUrl)
+                        .keyboardType(.URL)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                }
+            }
+            .navigationTitle("Settings")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                                    NavigationLink(destination: OnboardingView()) {
+                                        Text("Re-pair QR")
+                                    }
+                                }
+            }
+        }
+    }
+}
+#Preview {
+    ContentView()
 }
