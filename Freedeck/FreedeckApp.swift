@@ -15,11 +15,7 @@ struct FreedeckApp: App {
     var body: some Scene {
         
         WindowGroup {	
-            if hasLaunchedBefore || !appUrl.isEmpty {
-                ContentView()
-            } else {
-                OnboardingView()
-            }
+            ContentView()
         }
     }
 }

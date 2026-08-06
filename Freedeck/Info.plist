@@ -23,6 +23,14 @@
 		<true/>
 		<key>NSAllowsArbitraryLoadsInWebContent</key>
 		<true/>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Freedeck requires local network access to discover nearby desktop servers.</string>
+	<key>NSBonjourServices</key>
+	<array>
+			<string>_freedeck._tcp</string>
+	</array>
 </dict>
 </plist>
